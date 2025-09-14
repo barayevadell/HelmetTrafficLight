@@ -1,0 +1,23 @@
+# --- Python cache ---
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# --- Virtual environment (Windows venv created in project root) ---
+Lib/
+Scripts/
+share/
+pyvenv.cfg
+
+# --- IDEs / editors ---
+.idea/
+.vscode/
+
+# --- OS / misc ---
+.DS_Store
+Thumbs.db
+
+# --- Data/models (אם תרצי לשתף אותם בגיט, מחקי את השורות האלה) ---
+# data/
+# models/
