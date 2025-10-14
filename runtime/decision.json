@@ -1,0 +1,10 @@
+{
+  "has_motorcycle": 1,
+  "riders_total": 1,
+  "riders_with_helmet": 0,
+  "riders_without_helmet": 1,
+  "riders_ambiguous": 0,
+  "required_ratio": 1.0,
+  "allow_green": false,
+  "updated_at": 1760451527.820443
+}
