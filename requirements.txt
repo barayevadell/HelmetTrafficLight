@@ -2,3 +2,7 @@ opencv-python
 numpy
 torch
 torchvision
+ultralytics
+huggingface_hub
+pillow
+supervision

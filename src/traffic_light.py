@@ -1,4 +1,3 @@
-# src/traffic_light.py
 from dataclasses import dataclass
 import time
 from typing import Dict
@@ -68,12 +67,12 @@ def draw_traffic_light(frame: np.ndarray,
                        radius: int = 28,
                        gap: int = 80) -> None:
     """
-    רמזור עם רווחים נורמליים בין הנורות.
-    :param frame: np.ndarray של OpenCV
+    Traffic light with normal spacing between bulbs.
+    :param frame: np.ndarray of OpenCV
     :param state: "RED" | "RED_YELLOW" | "GREEN" | "YELLOW"
-    :param center: מרכז הפאנל (x,y). אם None – מרכז הפריים.
-    :param radius: רדיוס הנורות
-    :param gap: מרחק אנכי בין נורה לנורה
+    :param center: Panel center (x, y). If None – center of the frame.
+    :param radius: Bulb radius
+    :param gap: Vertical distance between bulbs
     """
     H, W = frame.shape[:2]
     if center is None:
@@ -81,19 +80,19 @@ def draw_traffic_light(frame: np.ndarray,
     else:
         cx, cy = center
 
-    # צבעים
+    # Colors
     off = (55, 55, 55)
     red = (0, 0, 255)
     yellow = (0, 215, 255)
     green = (0, 230, 0)
 
-    # מיקום הנורה האמצעית (צהוב) בדיוק במרכז
+    # The yellow bulb is exactly at the center
     cy_y = cy
     cy_r = cy_y - gap
     cy_g = cy_y + gap
     cx_l = cx
 
-    # פאנל
+    # Panel
     pad = 30
     panel_w = radius * 2 + pad
     panel_h = (radius * 2) * 3 + gap * 2 + pad
@@ -104,7 +103,7 @@ def draw_traffic_light(frame: np.ndarray,
 
     overlay = frame.copy()
 
-    # גוף הפאנל
+    # Panel body
     cv2.rectangle(overlay, (x1, y1), (x2, y2), (40, 40, 40), -1)
     cv2.rectangle(overlay, (x1, y1), (x2, y2), (90, 90, 90), 2, cv2.LINE_AA)
 

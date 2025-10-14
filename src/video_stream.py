@@ -1,46 +1,41 @@
 """
-טעינת תמונות מהדיסק (במקום מצלמה).
-כולל פונקציות:
-- load_image: טעינת תמונה אחת
-- load_images_from_folder: טעינת כל התמונות בתיקייה
-- letterbox: התאמת גודל עם שמירת יחס (רקע בצבע אחיד)
-- load_and_fit: קיצור - טעינה + התאמה לקנבס
+Load images from disk (instead of a camera).
+Includes functions:
+- load_image: load a single image
+- load_images_from_folder: load all images in a folder
+- letterbox: resize with aspect ratio preservation (solid background)
+- load_and_fit: shortcut – load + fit to canvas
 
-שימוש לדוגמה:
+Example usage:
     from video_stream import load_and_fit
     frame = load_and_fit("data/test1.jpg", canvas_size=(360, 540))
 """
 
-import cv2
-import numpy as np
-from pathlib import Path
-from typing import Generator, Tuple
-
 
 def load_image(path: str) -> np.ndarray:
     """
-    טוען תמונה אחת מהדיסק (BGR).
-    :param path: נתיב לקובץ תמונה
+    Loads a single image from disk (BGR).
+    :param path: Path to image file
     :return: np.ndarray (HxWx3)
     """
     p = Path(path)
     if not p.exists():
-        raise FileNotFoundError(f"לא נמצאה תמונה בנתיב: {p.as_posix()}")
+        raise FileNotFoundError(f"Image not found at path: {p.as_posix()}")
     img = cv2.imread(p.as_posix(), cv2.IMREAD_COLOR)
     if img is None:
-        raise ValueError(f"נכשל לטעון את התמונה: {p.as_posix()}")
+        raise ValueError(f"Failed to load image: {p.as_posix()}")
     return img
 
 
 def load_images_from_folder(folder: str, patterns=("*.jpg", "*.png")) -> Generator[np.ndarray, None, None]:
     """
-    גנרטור שמחזיר תמונות אחת־אחת מתוך תיקייה.
-    :param folder: נתיב לתיקייה
-    :param patterns: תבניות קבצים (סיומות)
+    Generator that yields images one by one from a folder.
+    :param folder: Folder path
+    :param patterns: File name patterns (extensions)
     """
     root = Path(folder)
     if not root.exists() or not root.is_dir():
-        raise FileNotFoundError(f"תיקייה לא קיימת: {root.as_posix()}")
+        raise FileNotFoundError(f"Folder does not exist: {root.as_posix()}")
 
     paths = []
     for pat in patterns:
@@ -48,7 +43,7 @@ def load_images_from_folder(folder: str, patterns=("*.jpg", "*.png")) -> Generat
     paths = sorted(paths)
 
     if not paths:
-        raise FileNotFoundError(f"לא נמצאו תמונות בתיקייה: {root.as_posix()}")
+        raise FileNotFoundError(f"No images found in folder: {root.as_posix()}")
 
     for p in paths:
         img = cv2.imread(p.as_posix(), cv2.IMREAD_COLOR)
@@ -61,11 +56,11 @@ def letterbox(img: np.ndarray,
               out_size: Tuple[int, int],
               color=(225, 225, 225)) -> np.ndarray:
     """
-    שינוי גודל עם שמירת יחס והוספת שוליים (Letterbox).
-    :param img: תמונה מקורית
-    :param out_size: (height, width) יעד סופי
-    :param color: צבע הרקע (B, G, R)
-    :return: np.ndarray בגודל out_size
+    Resize while preserving aspect ratio and add borders (Letterbox).
+    :param img: Original image
+    :param out_size: (height, width) target size
+    :param color: Background color (B, G, R)
+    :return: np.ndarray of size out_size
     """
     in_h, in_w = img.shape[:2]
     out_h, out_w = out_size
@@ -74,10 +69,10 @@ def letterbox(img: np.ndarray,
     new_w, new_h = int(round(in_w * r)), int(round(in_h * r))
     resized = cv2.resize(img, (new_w, new_h), interpolation=cv2.INTER_LINEAR)
 
-    # קנבס
+    # Canvas
     canvas = np.full((out_h, out_w, 3), color, dtype=np.uint8)
 
-    # מיקום מרכזי
+    # Center position
     x1 = (out_w - new_w) // 2
     y1 = (out_h - new_h) // 2
     canvas[y1:y1 + new_h, x1:x1 + new_w] = resized
@@ -88,10 +83,10 @@ def load_and_fit(image_path: str,
                  canvas_size=(360, 540),
                  bg_color=(225, 225, 225)) -> np.ndarray:
     """
-    טוען תמונה וממקם אותה יפה בקנבס בגודל נתון.
-    :param image_path: נתיב לתמונה
-    :param canvas_size: (height, width) יעד
-    :param bg_color: צבע רקע
+    Loads an image and places it nicely on a given canvas size.
+    :param image_path: Path to image
+    :param canvas_size: (height, width) target
+    :param bg_color: Background color
     """
     img = load_image(image_path)
     return letterbox(img, out_size=canvas_size, color=bg_color)

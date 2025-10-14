@@ -1,67 +1,88 @@
-# HelmetTrafficLight 🚦
+# HelmetTrafficLight 🚦🪖
 
-## Project Overview 🏍️
-**HelmetTrafficLight** is a deep learning project that simulates a **smart traffic light system** for intersections.  
-The system is designed to **detect motorcycles** and **check if the rider is wearing a helmet**.  
-If a motorcyclist is detected without a helmet, the traffic light will remain **red** and display a warning message.  
-The light will only switch to **green** once the rider is wearing a helmet.
+## Project Overview 🏍️  
+**HelmetTrafficLight** is an intelligent traffic control simulation that integrates **computer vision, deep learning**, and **real‑time decision logic**.
 
-This project demonstrates the integration of **computer vision, deep learning models, and traffic control logic** to improve road safety.
+The system detects **motorcycles** and checks whether **riders wear helmets**.  
+If any rider without a helmet is detected, the traffic light remains **red** and displays a warning message.  
+Once all riders wear helmets — or no motorcycles are present — the light returns to normal operation.
+
+This project demonstrates **inter‑process communication** between a detection system and a traffic light FSM, using JSON as a shared bridge file.
 
 ---
 
 ## Features ⚡
-- **Traffic Light Simulation**  
-  A graphical traffic light (red, red+yellow, green, yellow) implemented with OpenCV.  
 
-- **Motorcycle Detection**  
-  A custom deep learning model (CNN) detects motorcycles approaching the intersection.  
+- 🟢 **Real‑time Traffic Light Simulation**  
+  Animated traffic light (RED → RED+YELLOW → GREEN → YELLOW) built with **OpenCV** and a custom finite state machine (`traffic_light.py`).
 
-- **Helmet Detection**  
-  Another deep learning model classifies the detected rider as **helmet** or **no helmet**.  
+- 🧠 **Dual Deep Learning Models (YOLOv8)**  
+  - **Motorcycle detection** via pretrained **COCO** weights (`yolov8n.pt`).  
+  - **Helmet detection** via a secondary model (`best.pt`) downloaded from Hugging Face.
 
-- **Smart Control Logic**  
-  - If no violation is detected → the traffic light cycles normally.  
-  - If a motorcyclist without helmet is detected → the FSM blocks the transition to green and shows a warning.  
+- 🧩 **Interactive GUI (Tkinter)**  
+  - Select an image from the `/src/data` folder.  
+  - See the original + analyzed image side‑by‑side with bounding boxes and detection labels.  
+  - The system automatically writes a decision file to `/runtime/decision.json`.
 
-- **Image/Video Input**  
-  The system can run on static images or on video streams simulating a real traffic camera.  
+- 🔄 **Bridge Communication**  
+  The detection GUI (`detect_gui_from_data.py`) and the traffic light (`main.py`) run as **separate processes**, connected via the `decision.json` file.  
+  Every update instantly affects the traffic light in real time.
+
+- 🧰 **Fail‑Safe Logic**  
+  - If no decision file exists → traffic light runs normally (green cycle).  
+  - If a decision file exists with `"allow_green": false` → the red light is held and displays a “Helmet required” message.
 
 ---
 
 ## Project Structure 📂
 
-| Path                  | Description                              |
-|-----------------------|------------------------------------------|
-| `src/main.py`         | Entry point – runs the full simulation   |
-| `src/traffic_light.py`| Traffic light FSM + OpenCV drawing       |
-| `src/video_stream.py` | Loading images/videos for testing        |
-| `src/detector.py`     | Motorcycle detection model               |
-| `src/helmet_classifier.py` | Helmet vs. no-helmet classifier    |
-| `data/`               | Sample input images/videos               |
-| `models/`             | Trained model weights                    |
-| `requirements.txt`    | Python dependencies                      |
-| `README.md`           | Documentation file                       |
+| Path                           | Description                                                             |
+|--------------------------------|-------------------------------------------------------------------------|
+| `src/main.py`                  | Main entry point. Runs the traffic light and launches the GUI process. |
+| `src/detect_gui_from_data.py` | Tkinter interface for analyzing motorcycle images and writing `decision.json`. |
+| `src/traffic_light.py`        | Finite State Machine controlling light phases (OpenCV visualization).  |
+| `runtime/decision.json`        | Bridge file that stores the latest decision (`allow_green`, counts, etc.). |
+| `src/data/`                    | Folder containing sample test images.                                   |
+| `requirements.txt`             | Python dependencies list.                                               |
+| `README.md`                    | Project documentation (this file).                                      |
 
 ---
 
-## How to Run ▶️
+## Installation 🧩
 
-Open a terminal in the project root (`HelmetTrafficLight`) and run:
+Make sure you have **Python 3.10+** installed. Then install the required packages:
 
 ```bash
 pip install -r requirements.txt
-python src/main.py
 ```
 
-A window named Traffic Light Demo will appear.
-The light cycles between red → red+yellow → green → yellow → red.
-If a helmetless rider is detected, the light stays red and a warning is shown.
+---
+## Running the Project ▶️ 
 
-**Exit options:**
+Run both the detection GUI and traffic light logic together:
 
-- Press ESC
+```bash
+python src/main1.py
+```
 
-- Press q
+A GUI window will open where you can select an image from /src/data.
+The detection system will process the image, then write a decision to runtime/decision.json, which updates the traffic light accordingly.
 
-- Or close the window by clicking the X button
+---
+
+## decision.json Format 📄
+
+After every image is processed, the following structure is written to runtime/decision.json:
+
+```json
+{
+  "riders_total": 1,
+  "riders_with_helmet": 0,
+  "required_ratio": 1.0,
+  "allow_green": false,
+  "updated_at": 1699999999.0
+}
+```
+
+
